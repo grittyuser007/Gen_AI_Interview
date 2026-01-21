@@ -16,6 +16,7 @@ dist/
 
 # Uploads
 uploads/
+data/
 *.pdf
 *.docx
 
@@ -28,7 +29,3 @@ uploads/
 # OS
 .DS_Store
 Thumbs.db
-.data/
-
-# Database files
-interview_chcekpoints.db
