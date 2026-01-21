@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Interview Agent - Autonomous Edition</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="streaming_styles_addon.css">
+    <!-- Socket.IO Client -->
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+</head>
+
+<body>
+    <div class="container">
+        <!-- Test Mode Banner -->
+        <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 12px; text-align: center; border-radius: 8px; margin-bottom: 15px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+            <span style="font-size: 20px; margin-right: 8px;">🧪</span>
+            <strong>Want to test without API costs?</strong>
+            <a href="/test" style="color: white; text-decoration: underline; margin-left: 10px; font-weight: bold;">Try Test Mode</a>
+        </div>
+        
+        <!-- Upload Page -->
+        <div id="uploadPage" class="page active">
+            <div class="header">
+                <h1>🤖 AI Interview Agent</h1>
+                <p class="subtitle">Autonomous LangGraph Edition</p>
+                <p>Live interviews with dynamic follow-up questions</p>
+            </div>
+
+            <div class="upload-section">
+                <div class="upload-box" id="uploadBox">
+                    <div class="upload-icon">📄</div>
+                    <p>Drag & drop your resume here or click to browse</p>
+                    <input type="file" id="resumeFile" accept=".pdf,.docx,.doc" hidden>
+                    <button class="btn btn-secondary" onclick="document.getElementById('resumeFile').click()">
+                        Choose File
+                    </button>
+                    <p class="file-info" id="fileInfo"></p>
+                </div>
+
+                <div class="config-section">
+                    <label for="interviewDuration">Interview Duration (minutes):</label>
+                    <input type="number" id="interviewDuration" min="5" max="60" value="20">
+
+                    <button class="btn btn-primary" id="startBtn" onclick="uploadResume()" disabled>
+                        Start Live Interview
+                    </button>
+                </div>
+            </div>
+
+            <div id="uploadStatus" class="status-message"></div>
+        </div>
+
+        <!-- Interview Page -->
+        <div id="interviewPage" class="page">
+            <div class="header">
+                <h2 id="interviewTitle">Live Interview Session</h2>
+                <div class="connection-status" id="connectionStatus">
+                    <span class="status-dot"></span>
+                    <span id="statusText">Connecting...</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressBar"></div>
+                </div>
+                <p class="question-counter" id="questionCounter">Question 1 of 8</p>
+            </div>
+
+            <div class="interview-section">
+                <div class="question-box">
+                    <div class="agent-avatar">
+                        <div class="avatar-circle">
+                            <span class="avatar-icon">🎤</span>
+                        </div>
+                        <div class="speaking-indicator" id="speakingIndicator">
+                            <span class="wave"></span>
+                            <span class="wave"></span>
+                            <span class="wave"></span>
+                        </div>
+                    </div>
+
+                    <h3>AI Interviewer:</h3>
+                    <p id="questionText" class="question-text">Connecting to AI agent...</p>
+
+                    <div class="question-meta">
+                        <span class="badge" id="questionBadge">Initializing</span>
+                        <span class="badge badge-follow-up" id="followUpBadge" style="display:none;">Follow-up
+                            Question</span>
+                    </div>
+                </div>
+
+                <div class="answer-section">
+                    <div class="voice-controls">
+                        <button class="btn-voice" id="playAudioBtn" onclick="playQuestionAudio()" disabled>
+                            <span class="icon">🔊</span> Play Question
+                        </button>
+                        <button class="btn-voice" id="listenBtn" onclick="toggleListening()">
+                            <span class="icon">🎤</span> <span id="listenText">Start Speaking</span>
+                        </button>
+                    </div>
+
+                    <textarea id="answerText"
+                        placeholder="Your answer will appear here as you speak, or you can type directly..."
+                        rows="8"></textarea>
+
+                    <div class="listening-indicator" id="listeningIndicator">
+                        <span class="pulse"></span> Listening...
+                    </div>
+
+                    <button class="btn btn-primary" id="submitAnswerBtn" onclick="submitAnswer()">
+                        Submit Answer
+                    </button>
+
+                    <div class="agent-thinking" id="agentThinking">
+                        <div class="thinking-dots">
+                            <span></span><span></span><span></span>
+                        </div>
+                        <p>AI is analyzing your response and preparing next question...</p>
+                    </div>
+                </div>
+
+                <div class="conversation-log" id="conversationLog">
+                    <h4>Conversation History</h4>
+                    <div id="conversationItems"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Page -->
+        <div id="resultsPage" class="page">
+            <div class="header">
+                <h2>📊 Comprehensive Interview Evaluation</h2>
+            </div>
+
+            <div class="results-section">
+                <div class="score-card">
+                    <div class="overall-score">
+                        <h1 id="finalScore">0</h1>
+                        <p>Overall Score</p>
+                        <div class="grade" id="grade">-</div>
+                    </div>
+                </div>
+
+                <div class="report-section">
+                    <div class="scores-grid">
+                        <div class="score-item">
+                            <h4>Technical Competency</h4>
+                            <div class="score-bar">
+                                <div class="score-fill" id="techScore" style="width: 0%"></div>
+                            </div>
+                            <span id="techScoreText">0</span>
+                        </div>
+                        <div class="score-item">
+                            <h4>Communication Skills</h4>
+                            <div class="score-bar">
+                                <div class="score-fill" id="commScore" style="width: 0%"></div>
+                            </div>
+                            <span id="commScoreText">0</span>
+                        </div>
+                        <div class="score-item">
+                            <h4>Experience Alignment</h4>
+                            <div class="score-bar">
+                                <div class="score-fill" id="expScore" style="width: 0%"></div>
+                            </div>
+                            <span id="expScoreText">0</span>
+                        </div>
+                        <div class="score-item">
+                            <h4>Critical Thinking</h4>
+                            <div class="score-bar">
+                                <div class="score-fill" id="critScore" style="width: 0%"></div>
+                            </div>
+                            <span id="critScoreText">0</span>
+                        </div>
+                    </div>
+
+                    <div class="report-item">
+                        <h3>📝 Summary</h3>
+                        <p id="reportSummary"></p>
+                    </div>
+
+                    <div class="report-item">
+                        <h3>💪 Key Strengths</h3>
+                        <ul id="strengthsList"></ul>
+                    </div>
+
+                    <div class="report-item">
+                        <h3>⭐ Standout Moments</h3>
+                        <ul id="standoutList"></ul>
+                    </div>
+
+                    <div class="report-item">
+                        <h3>📈 Areas for Improvement</h3>
+                        <ul id="improvementsList"></ul>
+                    </div>
+
+                    <div class="report-item">
+                        <h3>🎯 Recommendation</h3>
+                        <div class="recommendation-box">
+                            <p id="recommendation" class="recommendation"></p>
+                            <p id="recommendationReasoning" class="recommendation-reasoning"></p>
+                        </div>
+                    </div>
+
+                    <div class="report-item">
+                        <h3>⏭️ Next Steps</h3>
+                        <ul id="nextStepsList"></ul>
+                    </div>
+                </div>
+
+                <div class="detailed-results">
+                    <h3>Detailed Question-by-Question Analysis</h3>
+                    <div id="detailedEvaluations"></div>
+                </div>
+
+                <button class="btn btn-secondary" onclick="startNewInterview()">
+                    Start New Interview
+                </button>
+            </div>
+        </div>
+
+        <!-- Loading Overlay -->
+        <div id="loadingOverlay" class="loading-overlay">
+            <div class="spinner"></div>
+            <p id="loadingText">Processing...</p>
+        </div>
+    </div>
+
+    <script src="streaming_script.js"></script>
+</body>
+
+</html>

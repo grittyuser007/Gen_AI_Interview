@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resume-JD Matcher</title>
+    <link rel="stylesheet" href="neon_theme.css">
+    <style>
+        .matcher-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+
+        .input-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .input-box {
+            background: var(--dark-bg);
+            border: 1px solid var(--neon-green-border);
+            border-radius: 8px;
+            padding: 20px;
+        }
+
+        .input-box h3 {
+            color: var(--neon-green);
+            text-transform: uppercase;
+            margin-bottom: 15px;
+            letter-spacing: 2px;
+        }
+
+        .upload-area {
+            border: 2px dashed var(--neon-green-border);
+            border-radius: 6px;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .upload-area:hover {
+            border-color: var(--neon-green);
+            background: rgba(0, 255, 0, 0.05);
+        }
+
+        .results-container {
+            display: none;
+        }
+
+        .results-container.active {
+            display: block;
+        }
+
+        .score-display {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .score-box {
+            background: var(--dark-bg);
+            border: 2px solid var(--neon-green);
+            border-radius: 8px;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .score-circle {
+            width: 150px;
+            height: 150px;
+            margin: 0 auto 15px;
+            position: relative;
+            border: 4px solid var(--neon-green-border);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .score-value {
+            font-size: 3rem;
+            color: var(--neon-green);
+            font-weight: bold;
+        }
+
+        .analysis-section {
+            background: var(--dark-bg);
+            border: 1px solid var(--neon-green-border);
+            border-radius: 8px;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+
+        .analysis-section h3 {
+            color: var(--neon-green);
+            text-transform: uppercase;
+            margin-bottom: 20px;
+            letter-spacing: 2px;
+        }
+
+        .keyword-tag {
+            display: inline-block;
+            background: rgba(0, 255, 0, 0.1);
+            border: 1px solid var(--neon-green-border);
+            border-radius: 4px;
+            padding: 6px 12px;
+            margin: 5px;
+            font-size: 0.85rem;
+        }
+
+        .keyword-tag.critical {
+            border-color: var(--neon-green);
+            background: rgba(0, 255, 0, 0.2);
+        }
+
+        .gap-item {
+            background: rgba(0, 255, 0, 0.05);
+            border-left: 3px solid var(--neon-green-border);
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+
+        .gap-item.critical {
+            border-left-color: var(--neon-green);
+        }
+
+        .accordion {
+            margin-bottom: 10px;
+        }
+
+        .accordion-header {
+            background: rgba(0, 255, 0, 0.1);
+            border: 1px solid var(--neon-green-border);
+            padding: 15px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        .accordion-header:hover {
+            background: rgba(0, 255, 0, 0.15);
+            border-color: var(--neon-green);
+        }
+
+        .accordion-content {
+            display: none;
+            padding: 20px;
+            border: 1px solid var(--neon-green-border);
+            border-top: none;
+            background: var(--darker-bg);
+        }
+
+        .accordion-content.active {
+            display: block;
+        }
+
+        .suggestion-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .suggestion-list li {
+            padding: 8px 0 8px 20px;
+            position: relative;
+            color: var(--text-secondary);
+        }
+
+        .suggestion-list li::before {
+            content: ">";
+            position: absolute;
+            left: 0;
+            color: var(--neon-green);
+        }
+
+        @media (max-width: 768px) {
+            .input-section,
+            .score-display {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="matcher-container">
+        <div class="header">
+            <h1>RESUME-JD MATCHER</h1>
+            <p class="subtitle">AI-Powered Resume Analysis</p>
+            <a href="index_new.html" style="color: var(--neon-green); text-decoration: underline;">
+                BACK TO INTERVIEW
+            </a>
+        </div>
+
+        <!-- Input Section -->
+        <div class="input-section">
+            <div class="input-box">
+                <h3>RESUME</h3>
+                <div class="upload-area" id="resumeUploadArea" onclick="document.getElementById('resumeFileInput').click()">
+                    <p>[UPLOAD RESUME]</p>
+                    <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 10px;">PDF or DOCX</p>
+                </div>
+                <input type="file" id="resumeFileInput" accept=".pdf,.docx,.doc" hidden>
+                <p id="resumeFileName" style="color: var(--text-secondary); font-size: 0.9rem;"></p>
+            </div>
+
+            <div class="input-box">
+                <h3>JOB DESCRIPTION</h3>
+                <textarea 
+                    id="jdTextArea" 
+                    placeholder="Paste job description here..."
+                    style="width: 100%; min-height: 200px; background: var(--darker-bg); border: 1px solid var(--neon-green-border); color: var(--neon-green); padding: 15px; font-family: 'Courier New', monospace; border-radius: 4px;"
+                ></textarea>
+            </div>
+        </div>
+
+        <div style="text-align: center; margin-bottom: 30px;">
+            <button class="btn btn-primary" id="analyzeBtn" onclick="analyzeResumeJD()" disabled>
+                ANALYZE MATCH
+            </button>
+        </div>
+
+        <div id="statusMessage" class="status-message" style="display: none;"></div>
+
+        <!-- Results Container -->
+        <div class="results-container" id="resultsContainer">
+            <!-- Scores -->
+            <div class="score-display">
+                <div class="score-box">
+                    <h3>FEASIBILITY SCORE</h3>
+                    <div class="score-circle">
+                        <div class="score-value" id="feasibilityScore">0</div>
+                    </div>
+                    <p style="color: var(--text-secondary);">Overall Match</p>
+                </div>
+                <div class="score-box">
+                    <h3>ATS COMPATIBILITY</h3>
+                    <div class="score-circle">
+                        <div class="score-value" id="atsScore">0</div>
+                    </div>
+                    <p style="color: var(--text-secondary);">Applicant Tracking System</p>
+                </div>
+            </div>
+
+            <!-- Overall Assessment -->
+            <div class="analysis-section">
+                <h3>OVERALL ASSESSMENT</h3>
+                <p id="overallAssessment" style="color: var(--text-secondary); line-height: 1.8;"></p>
+            </div>
+
+            <!-- Missing Keywords -->
+            <div class="analysis-section">
+                <h3>MISSING KEYWORDS</h3>
+                <div id="missingKeywords"></div>
+            </div>
+
+            <!-- Skills Gap -->
+            <div class="analysis-section">
+                <h3>SKILLS GAP ANALYSIS</h3>
+                <div id="skillsGap"></div>
+            </div>
+
+            <!-- Problem Sections -->
+            <div class="analysis-section">
+                <h3>SECTIONS REQUIRING ATTENTION</h3>
+                <div id="problemSections"></div>
+            </div>
+
+            <!-- Strengths -->
+            <div class="analysis-section">
+                <h3>STRENGTHS</h3>
+                <ul id="strengthsList" class="suggestion-list"></ul>
+            </div>
+
+            <!-- Action Items -->
+            <div class="analysis-section">
+                <h3>ACTION ITEMS</h3>
+                <ul id="actionItemsList" class="suggestion-list"></ul>
+            </div>
+
+            <!-- ATS Recommendations -->
+            <div class="analysis-section">
+                <h3>ATS OPTIMIZATION TIPS</h3>
+                <ul id="atsRecommendationsList" class="suggestion-list"></ul>
+            </div>
+        </div>
+
+        <!-- Loading Overlay -->
+        <div id="loadingOverlay" class="loading-overlay">
+            <div class="spinner"></div>
+            <p>ANALYZING...</p>
+        </div>
+    </div>
+
+    <script src="resume_matcher.js"></script>
+</body>
+</html>

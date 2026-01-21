@@ -1,0 +1,37 @@
+# Flask and WebSocket
+flask==3.0.0
+flask-cors==4.0.0
+flask-socketio==5.3.5
+python-socketio==5.10.0
+simple-websocket==1.0.0
+
+# Redis
+redis==5.0.1
+
+# LangChain Core (use latest compatible version)
+langchain-core>=0.2.38
+langsmith>=0.1.129
+
+# LangChain
+langchain>=0.2.16
+langchain-google-genai>=1.0.10
+langchain-groq>=0.1.5
+
+# LangGraph with SQLite checkpointing (more reliable than Redis)
+langgraph==0.2.0
+langgraph-checkpoint-sqlite==1.0.4
+
+# Resume parsing
+PyPDF2==3.0.1
+pdfplumber==0.10.3
+python-docx==1.1.0
+
+# Natural voice synthesis (optional)
+gTTS==2.5.1
+
+# Utilities
+python-dotenv==1.0.0
+werkzeug==3.0.1
+aiofiles==23.2.1
+gunicorn==21.2.0
+matplotlib==3.8.2

@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Interview - No API Costs</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .test-mode-banner {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            text-align: center;
+            font-weight: bold;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .test-mode-banner .emoji {
+            font-size: 24px;
+            margin-right: 10px;
+        }
+        
+        .quick-start-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin: 10px;
+        }
+        
+        .quick-start-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(102, 126, 234, 0.4);
+        }
+        
+        .quick-start-btn:active {
+            transform: translateY(0);
+        }
+        
+        .benefits-list {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        
+        .benefits-list h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+        
+        .benefits-list ul {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .benefits-list li {
+            padding: 8px 0;
+            padding-left: 30px;
+            position: relative;
+        }
+        
+        .benefits-list li:before {
+            content: "✅";
+            position: absolute;
+            left: 0;
+        }
+        
+        .option-card {
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 15px 0;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        
+        .option-card:hover {
+            border-color: #667eea;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2);
+        }
+        
+        .option-card h3 {
+            margin-top: 0;
+            color: #333;
+        }
+        
+        .status-message {
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            text-align: center;
+            font-weight: bold;
+        }
+        
+        .status-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .status-loading {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="test-mode-banner">
+            <span class="emoji">🧪</span>
+            TEST MODE - Zero API Costs | Perfect for Frontend Development
+        </div>
+        
+        <h1>Quick Test Interview</h1>
+        
+        <div class="benefits-list">
+            <h3>Why Use Test Mode?</h3>
+            <ul>
+                <li>No Gemini API costs - saves money during development</li>
+                <li>No resume upload needed - instant start</li>
+                <li>Pre-loaded dummy candidate data (Alex Johnson - Senior Engineer)</li>
+                <li>Full LangGraph workflow testing</li>
+                <li>Perfect for UI/UX testing and debugging</li>
+            </ul>
+        </div>
+        
+        <div id="statusMessage"></div>
+        
+        <div class="option-card">
+            <h3>🚀 Quick Start (No Configuration)</h3>
+            <p>Start immediately with default settings:</p>
+            <ul>
+                <li>Duration: 10 minutes</li>
+                <li>Type: Technical Interview</li>
+                <li>Candidate: Alex Johnson (Full-Stack Engineer)</li>
+            </ul>
+            <button class="quick-start-btn" onclick="startQuickTest()">
+                Start Test Interview Now
+            </button>
+        </div>
+        
+        <div class="option-card">
+            <h3>⚙️ Custom Configuration</h3>
+            <form id="testForm">
+                <div class="form-group">
+                    <label for="duration">Interview Duration (minutes):</label>
+                    <input type="number" id="duration" min="5" max="30" value="10" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="interviewType">Interview Type:</label>
+                    <select id="interviewType">
+                        <option value="technical">Technical</option>
+                        <option value="managerial">Managerial</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="jobDescription">Job Description (optional):</label>
+                    <textarea 
+                        id="jobDescription" 
+                        rows="4" 
+                        placeholder="Enter job description to test JD-aware interviews..."
+                    ></textarea>
+                </div>
+                
+                <button type="submit" class="quick-start-btn">Start Custom Test</button>
+            </form>
+        </div>
+        
+        <div class="option-card">
+            <h3>📄 Regular Mode (Upload Resume)</h3>
+            <p>Want to test with a real resume?</p>
+            <a href="index.html" class="quick-start-btn" style="display: inline-block; text-decoration: none;">
+                Go to Regular Upload
+            </a>
+        </div>
+    </div>
+    
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+    <script>
+        function showStatus(message, type = 'loading') {
+            const statusDiv = document.getElementById('statusMessage');
+            statusDiv.className = `status-message status-${type}`;
+            statusDiv.textContent = message;
+        }
+        
+        function startQuickTest() {
+            showStatus('🚀 Creating test session...', 'loading');
+            
+            fetch('/api/test-interview', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    duration: 10,
+                    interview_type: 'technical'
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    throw new Error(data.error);
+                }
+                
+                console.log('✅ Test session created:', data);
+                showStatus('✅ Session created! Redirecting to interview...', 'success');
+                
+                // Store session data
+                localStorage.setItem('session_id', data.session_id);
+                localStorage.setItem('candidate_name', data.candidate_name);
+                localStorage.setItem('test_mode', 'true');
+                
+                console.log('📦 Stored in localStorage:', {
+                    session_id: data.session_id,
+                    candidate_name: data.candidate_name,
+                    test_mode: 'true'
+                });
+                
+                // Redirect to interview page after short delay
+                setTimeout(() => {
+                    console.log('🔄 Redirecting to index_new.html...');
+                    window.location.href = 'index_new.html';
+                }, 1500);
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showStatus(`❌ Error: ${error.message}`, 'error');
+            });
+        }
+        
+        document.getElementById('testForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const duration = parseInt(document.getElementById('duration').value);
+            const interviewType = document.getElementById('interviewType').value;
+            const jobDescription = document.getElementById('jobDescription').value.trim();
+            
+            showStatus('🚀 Creating custom test session...', 'loading');
+            
+            fetch('/api/test-interview', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    duration: duration,
+                    interview_type: interviewType,
+                    job_description: jobDescription
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    throw new Error(data.error);
+                }
+                
+                console.log('✅ Custom test session created:', data);
+                showStatus('✅ Session created! Redirecting to interview...', 'success');
+                
+                // Store session data
+                localStorage.setItem('session_id', data.session_id);
+                localStorage.setItem('candidate_name', data.candidate_name);
+                localStorage.setItem('test_mode', 'true');
+                localStorage.setItem('interview_type', interviewType);
+                
+                console.log('📦 Stored in localStorage:', {
+                    session_id: data.session_id,
+                    candidate_name: data.candidate_name,
+                    test_mode: 'true',
+                    interview_type: interviewType
+                });
+                
+                // Redirect to interview page
+                setTimeout(() => {
+                    console.log('🔄 Redirecting to index_new.html...');
+                    window.location.href = 'index_new.html';
+                }, 1500);
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showStatus(`❌ Error: ${error.message}`, 'error');
+            });
+        });
+    </script>
+</body>
+</html>

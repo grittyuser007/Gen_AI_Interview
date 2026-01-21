@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Interview Agent</title>
+    <link rel="stylesheet" href="neon_theme.css">
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <!-- Upload Page -->
+        <div id="uploadPage" class="page active">
+            <div class="header">
+                <h1>AI INTERVIEW AGENT</h1>
+                <p class="subtitle">Advanced Interview System</p>
+            </div>
+
+            <div class="upload-section">
+                <!-- Resume Upload -->
+                <div class="upload-box" id="uploadBox">
+                    <div class="upload-icon">[FILE]</div>
+                    <p>Drag & drop your resume or click to browse</p>
+                    <input type="file" id="resumeFile" accept=".pdf,.docx,.doc" hidden>
+                    <button class="btn btn-secondary" onclick="document.getElementById('resumeFile').click()">
+                        CHOOSE FILE
+                    </button>
+                    <p class="file-info" id="fileInfo"></p>
+                </div>
+
+                <!-- Configuration -->
+                <div class="config-section">
+                    <!-- Interview Type Toggle -->
+                    <div class="toggle-container">
+                        <span class="toggle-label">INTERVIEW TYPE:</span>
+                        <div class="toggle-switch" id="interviewTypeToggle" onclick="toggleInterviewType()">
+                            <div class="toggle-slider" id="toggleSlider"></div>
+                            <div class="toggle-option active" id="technicalOption">TECHNICAL</div>
+                            <div class="toggle-option" id="managerialOption">MANAGERIAL</div>
+                        </div>
+                    </div>
+
+                    <!-- Interview Duration -->
+                    <label for="interviewDuration">INTERVIEW DURATION (MINUTES):</label>
+                    <input type="number" id="interviewDuration" min="5" max="60" value="20">
+
+                    <!-- Job Description (Optional) -->
+                    <label for="jobDescription">JOB DESCRIPTION (OPTIONAL):</label>
+                    <textarea 
+                        id="jobDescription" 
+                        placeholder="Paste job description here for targeted interview questions (70% JD-focused)..."
+                    ></textarea>
+
+                    <button class="btn btn-primary" id="startBtn" onclick="uploadResume()" disabled>
+                        START INTERVIEW
+                    </button>
+
+                    <!-- Resume-JD Matching Link -->
+                    <div style="text-align: center; margin-top: 20px;">
+                        <a href="resume_matcher.html" style="color: var(--neon-green); text-decoration: underline;">
+                            ANALYZE RESUME VS JOB DESCRIPTION
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div id="uploadStatus" class="status-message"></div>
+        </div>
+
+        <!-- Interview Page -->
+        <div id="interviewPage" class="page">
+            <div class="header">
+                <h2 id="interviewTitle">INTERVIEW SESSION</h2>
+                <div class="connection-status" id="connectionStatus">
+                    <span class="status-dot"></span>
+                    <span id="statusText">CONNECTING...</span>
+                </div>
+                <!-- Time Remaining Display -->
+                <div class="time-remaining" id="timeRemaining" style="text-align: center; margin: 10px 0; font-size: 1.2em; color: var(--neon-green); font-weight: bold;">
+                    <span style="margin-right: 8px;">⏱️</span>
+                    <span id="timeDisplay">--:--</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressBar"></div>
+                </div>
+            </div>
+
+            <!-- Turn Indicator -->
+            <div class="turn-indicator" id="turnIndicator">
+                AGENT'S TURN
+            </div>
+
+            <div class="interview-section">
+                <!-- Current Question Display -->
+                <div class="question-box" id="currentQuestionBox" style="display: none;">
+                    <h3>[AGENT]:</h3>
+                    <p id="questionText" class="question-text">Initializing...</p>
+                </div>
+
+                <!-- Answer Section -->
+                <div class="answer-section">
+                    <div class="voice-controls">
+                        <button class="btn-voice" id="playAudioBtn" onclick="playQuestionAudio()" disabled>
+                            [PLAY]
+                        </button>
+                        <button class="btn-voice" id="listenBtn" onclick="toggleListening()">
+                            <span id="listenText">[START RECORDING]</span>
+                        </button>
+                    </div>
+
+                    <!-- Push-to-Talk Indicator -->
+                    <div class="push-to-talk-hint" style="text-align: center; color: var(--neon-green); margin: 10px 0; font-size: 0.9em;">
+                        💡 Press and hold <strong>SPACEBAR</strong> anytime to speak and interrupt agent
+                    </div>
+
+                    <textarea id="answerText"
+                        placeholder="Your answer will appear here as you speak, or type directly..."
+                        rows="8"></textarea>
+
+                    <div class="listening-indicator" id="listeningIndicator" style="display: none;">
+                        RECORDING...
+                    </div>
+
+                    <button class="btn btn-primary" id="submitAnswerBtn" onclick="submitAnswer()">
+                        SUBMIT ANSWER
+                    </button>
+
+                    <div class="agent-thinking" id="agentThinking">
+                        <div class="thinking-dots">
+                            <span></span><span></span><span></span>
+                        </div>
+                        <p>AGENT PROCESSING...</p>
+                    </div>
+                </div>
+
+                <!-- Conversation Log -->
+                <div class="conversation-log" id="conversationLog">
+                    <h4>CONVERSATION HISTORY</h4>
+                    <div id="conversationItems"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Page -->
+        <div id="resultsPage" class="page">
+            <div class="header">
+                <h2>INTERVIEW EVALUATION</h2>
+            </div>
+
+            <div class="results-section">
+                <div class="score-card">
+                    <div class="overall-score">
+                        <h1 id="finalScore">0</h1>
+                        <p>OVERALL SCORE</p>
+                        <div class="grade" id="grade">-</div>
+                    </div>
+                </div>
+
+                <div class="report-section">
+                    <div class="scores-grid">
+                        <div class="score-item">
+                            <h4>TECHNICAL COMPETENCY</h4>
+                            <div class="score-bar">
+                                <div class="score-fill" id="techScore" style="width: 0%"></div>
+                            </div>
+                            <span id="techScoreText">0</span>
+                        </div>
+                        <div class="score-item">
+                            <h4>COMMUNICATION SKILLS</h4>
+                            <div class="score-bar">
+                                <div class="score-fill" id="commScore" style="width: 0%"></div>
+                            </div>
+                            <span id="commScoreText">0</span>
+                        </div>
+                        <div class="score-item">
+                            <h4>EXPERIENCE ALIGNMENT</h4>
+                            <div class="score-bar">
+                                <div class="score-fill" id="expScore" style="width: 0%"></div>
+                            </div>
+                            <span id="expScoreText">0</span>
+                        </div>
+                        <div class="score-item">
+                            <h4>CRITICAL THINKING</h4>
+                            <div class="score-bar">
+                                <div class="score-fill" id="critScore" style="width: 0%"></div>
+                            </div>
+                            <span id="critScoreText">0</span>
+                        </div>
+                    </div>
+
+                    <div class="report-item">
+                        <h3>SUMMARY</h3>
+                        <p id="reportSummary"></p>
+                    </div>
+
+                    <div class="report-item">
+                        <h3>KEY STRENGTHS</h3>
+                        <ul id="strengthsList"></ul>
+                    </div>
+
+                    <div class="report-item">
+                        <h3>STANDOUT MOMENTS</h3>
+                        <ul id="standoutList"></ul>
+                    </div>
+
+                    <div class="report-item">
+                        <h3>AREAS FOR IMPROVEMENT</h3>
+                        <ul id="improvementsList"></ul>
+                    </div>
+
+                    <div class="report-item" id="jdAlignmentSection" style="display: none;">
+                        <h3>JOB DESCRIPTION ALIGNMENT</h3>
+                        <p><strong>JD SCORE:</strong> <span id="jdAlignmentScore">N/A</span></p>
+                        <p><strong>GAPS:</strong></p>
+                        <ul id="jdGapsList"></ul>
+                        <p><strong>STRENGTHS:</strong></p>
+                        <ul id="jdStrengthsList"></ul>
+                    </div>
+
+                    <div class="report-item">
+                        <h3>RECOMMENDATION</h3>
+                        <div class="recommendation-box">
+                            <p id="recommendation" class="recommendation"></p>
+                            <p id="recommendationReasoning" class="recommendation-reasoning"></p>
+                        </div>
+                    </div>
+
+                    <div class="report-item">
+                        <h3>NEXT STEPS</h3>
+                        <ul id="nextStepsList"></ul>
+                    </div>
+
+                    <!-- Analytics Visualizations -->
+                    <div class="report-item" id="analyticsSection" style="display: none;">
+                        <h3>DETAILED ANALYTICS</h3>
+                        
+                        <div class="analytics-grid">
+                            <!-- Quality Trend Chart -->
+                            <div class="analytics-chart-container">
+                                <h4>ANSWER QUALITY TREND</h4>
+                                <img id="qualityTrendChart" src="" alt="Quality Trend Chart" class="analytics-chart">
+                            </div>
+
+                            <!-- Topic Heat Map -->
+                            <div class="analytics-chart-container">
+                                <h4>TOPIC STRENGTH MAP</h4>
+                                <img id="topicHeatmapChart" src="" alt="Topic Heatmap Chart" class="analytics-chart">
+                            </div>
+
+                            <!-- Difficulty Curve Chart -->
+                            <div class="analytics-chart-container">
+                                <h4>DIFFICULTY CURVE</h4>
+                                <img id="difficultyCurveChart" src="" alt="Difficulty Curve Chart" class="analytics-chart">
+                            </div>
+
+                            <!-- Pacing Analysis Chart -->
+                            <div class="analytics-chart-container">
+                                <h4>PACING ANALYSIS</h4>
+                                <img id="pacingAnalysisChart" src="" alt="Pacing Analysis Chart" class="analytics-chart">
+                            </div>
+                        </div>
+
+                        <!-- Analytics Metrics Summary -->
+                        <div class="analytics-summary" id="analyticsSummary"></div>
+                    </div>
+                </div>
+
+                <button class="btn btn-secondary" onclick="startNewInterview()">
+                    START NEW INTERVIEW
+                </button>
+            </div>
+        </div>
+
+        <!-- Loading Overlay -->
+        <div id="loadingOverlay" class="loading-overlay">
+            <div class="spinner"></div>
+            <p id="loadingText">PROCESSING...</p>
+        </div>
+    </div>
+
+    <script src="streaming_script_new.js"></script>
+</body>
+</html>
